@@ -1,0 +1,293 @@
+@{
+    ViewData["Title"] = "Home";
+    
+}
+
+
+<!-- 🎯 DÉMONSTRATION DU CACHE : Bannière d'information -->
+@if(ViewBag.CacheStats != null)
+{
+    var stats = ViewBag.CacheStats as Dictionary<string, object>;
+    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; margin: 20px auto; max-width: 1200px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px;">
+            <div>
+                <h3 style="margin: 0 0 10px 0; font-size: 20px;">⚡ Système de Cache Actif</h3>
+                <p style="margin: 5px 0; font-size: 14px;">
+                    Les données de cette page sont optimisées avec le cache pour une performance maximale
+                </p>
+            </div>
+            <div style="display: flex; gap: 20px; align-items: center;">
+                <div style="text-align: center; padding: 10px 20px; background: rgba(255,255,255,0.2); border-radius: 8px;">
+                    <div style="font-size: 24px; font-weight: bold;">@stats["CacheHits"]</div>
+                    <div style="font-size: 12px; opacity: 0.9;">Cache Hits</div>
+                </div>
+                <div style="text-align: center; padding: 10px 20px; background: rgba(255,255,255,0.2); border-radius: 8px;">
+                    <div style="font-size: 24px; font-weight: bold;">@stats["HitRate"]</div>
+                    <div style="font-size: 12px; opacity: 0.9;">Taux de Réussite</div>
+                </div>
+                <a href="@Url.Action("Index", "CacheStats")" style="background: white; color: #667eea; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: bold; transition: transform 0.2s;">
+                    Voir Stats Complètes 📊
+                </a>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+
+
+
+
+
+
+<main>
+    <div class="banner">
+        <div class="container">
+            <div class="slider-container">
+                <div class="slider-item">
+                    <img src="~/images/banner.jpg" alt="banner" style="width:100%;height:400px;object-fit:cover;background:#f5f5f5;">
+                    <div class="banner-content">
+                        <p class="banner-subtitle">Trending item</p>
+                        <h2 class="banner-title">Latest Fashion Sale</h2>
+                        <p class="banner-text">starting at $ <b>20</b>.00</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="category">
+        <div class="container">
+            <div class="category-item-container has-scrollbar">
+                @if (ViewBag.Categories != null)
+                {
+                    @foreach (var cat in ViewBag.Categories)
+                    {
+                        <div class="category-item">
+                            <div class="category-content-box">
+                                <div class="category-content-flex">
+                                    <h3 class="category-item-title">@cat?.Name</h3>
+                                    <p class="category-item-amount">(@(cat?.Products?.Count ?? 0))</p>
+                                </div>
+                                <a href="@Url.Action("Category","Home",new{id=cat?.CategoryId})" class="category-btn">Show all</a>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="product-container">
+        <div class="container">
+            <div class="sidebar has-scrollbar" data-mobile-menu>
+                <div class="sidebar-category">
+                    <div class="sidebar-top"><h2 class="sidebar-title">Category</h2></div>
+                    <ul class="sidebar-menu-category-list">
+                        @if (ViewBag.Categories != null)
+                        {
+                            @foreach(var cat in ViewBag.Categories)
+                            {
+                                <li class="sidebar-menu-category">
+                                    <a href="@Url.Action("Category","Home",new{id=cat?.CategoryId})">
+                                        <div class="menu-title-flex"><p class="menu-title">@cat?.Name</p></div>
+                                    </a>
+                                </li>
+                            }
+                        }
+                    </ul>
+                </div>
+
+                <div class="product-showcase">
+                    <h3 class="showcase-heading">best sellers</h3>
+                    <div class="showcase-wrapper">
+                        <div class="showcase-container">
+                            @{
+                                var bestSellers = ViewBag.BestSellers as List<Product>;
+                            }
+                            @if (bestSellers != null && bestSellers.Any())
+                            {
+                                @foreach(var p in bestSellers.Take(4))
+                                {
+                                    <div class="showcase">
+                                        <a href="@Url.Action("Details","Product",new{id=p?.ProductId})" class="showcase-img-box">
+                                            <img src="@p?.ImageUrl" alt="@p?.Name" width="75" height="75" class="showcase-img">
+                                        </a>
+                                        <div class="showcase-content">
+                                            <a href="@Url.Action("Details","Product",new{id=p?.ProductId})">
+                                                <h4 class="showcase-title">@p?.Name</h4>
+                                            </a>
+                                            <div class="showcase-rating">
+                                                @for(int i = 0; i < 5; i++)
+                                                {
+                                                    if(i < (int)(p?.Rating ?? 0))
+                                                    {
+                                                        <ion-icon name="star"></ion-icon>
+                                                    }
+                                                    else
+                                                    {
+                                                        <ion-icon name="star-outline"></ion-icon>
+                                                    }
+                                                }
+                                            </div>
+                                            <div class="price-box">
+                                                @if(p?.OriginalPrice.HasValue == true)
+                                                {
+                                                    <del>$@p.OriginalPrice.Value.ToString("F2")</del>
+                                                }
+                                                <p class="price">$@(p?.Price.ToString("F2") ?? "0.00")</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <p>No best sellers available</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-box">
+                <div class="product-featured">
+                    <h2 class="title">Deal of the day</h2>
+                    <div class="showcase-wrapper has-scrollbar">
+                        @{
+                            var featuredProducts = ViewBag.FeaturedProducts as List<Product>;
+                        }
+                        @if (featuredProducts != null && featuredProducts.Any())
+                        {
+                            @foreach(var p in featuredProducts.Take(2))
+                            {
+                                <div class="showcase-container">
+                                    <div class="showcase">
+                                        <div class="showcase-banner"><img src="@p?.ImageUrl" alt="@p?.Name" class="showcase-img"></div>
+                                        <div class="showcase-content">
+                                            <div class="showcase-rating">
+                                                @for(int i = 0; i < 5; i++)
+                                                {
+                                                    if(i < (int)(p?.Rating ?? 0))
+                                                    {
+                                                        <ion-icon name="star"></ion-icon>
+                                                    }
+                                                    else
+                                                    {
+                                                        <ion-icon name="star-outline"></ion-icon>
+                                                    }
+                                                }
+                                            </div>
+                                            <a href="@Url.Action("Details","Product",new{id=p?.ProductId})">
+                                                <h3 class="showcase-title">@p?.Name</h3>
+                                            </a>
+                                            <p class="showcase-desc">@p?.Description</p>
+                                            <div class="price-box">
+                                                <p class="price">$@(p?.Price.ToString("F2") ?? "0.00")</p>
+                                                @if(p?.OriginalPrice.HasValue == true)
+                                                {
+                                                    <del>$@p.OriginalPrice.Value.ToString("F2")</del>
+                                                }
+                                            </div>
+                                            @if (p != null)
+                                            {
+                                                <button class="add-cart-btn" onclick="addToCart(@p.ProductId)">add to cart</button>
+                                            }
+                                            <div class="showcase-status">
+                                                <div class="wrapper">
+                                                    <p>available: <b>@(p?.Stock ?? 0)</b></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p>No featured products available</p>
+                        }
+                    </div>
+                </div>
+
+                <div class="product-main">
+                    <h2 class="title">New Products</h2>
+                    <div class="product-grid">
+                        @{
+                            var newArrivals = ViewBag.NewArrivals as List<Product>;
+                        }
+                        @if (newArrivals != null && newArrivals.Any())
+                        {
+                            @foreach(var p in newArrivals)
+                            {
+                                <div class="showcase">
+                                    <div class="showcase-banner">
+                                        <img src="@p?.ImageUrl" alt="@p?.Name" class="product-img default" width="300">
+                                        @if(p?.IsNewArrival == true)
+                                        {
+                                            <p class="showcase-badge angle pink">new</p>
+                                        }
+                                        else if(p?.OriginalPrice.HasValue == true)
+                                        {
+                                            <p class="showcase-badge angle black">sale</p>
+                                        }
+                                        <div class="showcase-actions">
+                                            <button class="btn-action"><ion-icon name="heart-outline"></ion-icon></button>
+                                            <button class="btn-action" onclick="window.location.href='@Url.Action("Details","Product",new{id=p?.ProductId})'">
+                                                <ion-icon name="eye-outline"></ion-icon>
+                                            </button>
+                                            @if (p != null)
+                                            {
+                                                <button class="btn-action" onclick="addToCart(@p.ProductId)">
+                                                    <ion-icon name="bag-add-outline"></ion-icon>
+                                                </button>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="showcase-content">
+                                        @if (p?.Category != null)
+                                        {
+                                            <a href="@Url.Action("Category","Home",new{id=p.Category.CategoryId})" class="showcase-category">@p.Category.Name</a>
+                                        }
+                                        <h3>
+                                            <a href="@Url.Action("Details","Product",new{id=p?.ProductId})" class="showcase-title">@p?.Name</a>
+                                        </h3>
+                                        <div class="showcase-rating">
+                                            @for(int i = 0; i < 5; i++)
+                                            {
+                                                if(i < (int)(p?.Rating ?? 0))
+                                                {
+                                                    <ion-icon name="star"></ion-icon>
+                                                }
+                                                else
+                                                {
+                                                    <ion-icon name="star-outline"></ion-icon>
+                                                }
+                                            }
+                                        </div>
+                                        <div class="price-box">
+                                            <p class="price">$@(p?.Price.ToString("F2") ?? "0.00")</p>
+                                            @if(p?.OriginalPrice.HasValue == true)
+                                            {
+                                                <del>$@p.OriginalPrice.Value.ToString("F2")</del>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p>No new arrivals available</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts{
+    <script src="~/js/cart.js"></script>
+}

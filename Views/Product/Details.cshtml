@@ -1,0 +1,146 @@
+@model ECommerceAnon.Models.Product
+@{
+    ViewData["Title"] = Model?.Name ?? "Product Details";
+    var relatedProducts = ViewBag.RelatedProducts as List<ECommerceAnon.Models.Product>;
+}
+<main>
+    <div class="container" style="padding:40px 0;">
+        @if (Model != null)
+        {
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-bottom:60px;">
+                <div>
+                    <img src="@Model.ImageUrl" alt="@Model.Name" style="width:100%;border-radius:8px;">
+                </div>
+                <div>
+                    <h1 style="margin-bottom:10px;">@Model.Name</h1>
+                    <p style="color:#666;margin-bottom:20px;">
+                        Category: 
+                        @if (Model.Category != null)
+                        {
+                            <a href="@Url.Action("Category","Home",new{id=Model.CategoryId})">@Model.Category.Name</a>
+                        }
+                        else
+                        {
+                            <span>Unknown Category</span>
+                        }
+                    </p>
+                    <div style="display:flex;align-items:center;margin-bottom:20px;">
+                        <div style="margin-right:15px;">
+                            @for(int i = 0; i < 5; i++)
+                            {
+                                if (i < (int)(Model.Rating ?? 0))
+                                {
+                                    <ion-icon name="star" style="color:#ffd700;"></ion-icon>
+                                }
+                                else
+                                {
+                                    <ion-icon name="star-outline" style="color:#ddd;"></ion-icon>
+                                }
+                            }
+                        </div>
+                        <span style="color:#666;">(@Model.ReviewCount reviews)</span>
+                    </div>
+                    <div style="margin-bottom:30px;">
+                        <!-- Correction: Utilisation de HasValue -->
+                        @if (Model.OriginalPrice.HasValue && Model.OriginalPrice.Value > 0)
+                        {
+                            <span style="font-size:24px;color:#999;text-decoration:line-through;margin-right:10px;">
+                                $@Model.OriginalPrice.Value.ToString("F2")
+                            </span>
+                        }
+                        <span style="font-size:32px;color:#ff6b6b;font-weight:bold;">$@Model.Price.ToString("F2")</span>
+                        
+                        <!-- Correction: Utilisation de HasValue -->
+                        @if (Model.OriginalPrice.HasValue && Model.OriginalPrice.Value > Model.Price && Model.OriginalPrice.Value > 0)
+                        {
+                            var discount = ((Model.OriginalPrice.Value - Model.Price) / Model.OriginalPrice.Value * 100);
+                            <span style="background:#ff6b6b;color:white;padding:4px 8px;border-radius:4px;margin-left:10px;">
+                                -@discount.ToString("F0")%
+                            </span>
+                        }
+                    </div>
+                    <p style="margin-bottom:30px;line-height:1.6;color:#555;">@Model.Description</p>
+                    <div style="margin-bottom:30px;">
+                        <p style="margin-bottom:10px;">
+                            <strong>Availability:</strong> 
+                            @if (Model.Stock > 0)
+                            {
+                                <span style="color:#4caf50;">In Stock (@Model.Stock units)</span>
+                            }
+                            else
+                            {
+                                <span style="color:#f44336;">Out of Stock</span>
+                            }
+                        </p>
+                    </div>
+                    <div style="display:flex;gap:15px;">
+                        <button onclick="addToCart(@Model.ProductId)" @(Model.Stock <= 0 ? "disabled" : "") 
+                            style="flex:1;background:#ff6b6b;color:white;border:none;padding:15px 30px;font-size:16px;cursor:pointer;border-radius:4px;">
+                            Add to Cart
+                        </button>
+                        <button style="background:#666;color:white;border:none;padding:15px 30px;cursor:pointer;border-radius:4px;">
+                            <ion-icon name="heart-outline" style="font-size:20px;"></ion-icon>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- SECTION DES PRODUITS ASSOCIES -->
+            @if (relatedProducts != null && relatedProducts.Count > 0)
+            {
+                <div style="margin-top:60px;">
+                    <h2 style="margin-bottom:30px;">Related Products</h2>
+                    <div class="product-grid">
+                        @foreach (var p in relatedProducts)
+                        {
+                            <div class="showcase">
+                                <div class="showcase-banner">
+                                    <img src="@(p?.ImageUrl ?? "/images/placeholder.jpg")" alt="@p?.Name" class="product-img default" width="300">
+                                    <div class="showcase-actions">
+                                        @if (p != null)
+                                        {
+                                            <button class="btn-action" onclick="addToCart(@p.ProductId)">
+                                                <ion-icon name="bag-add-outline"></ion-icon>
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="showcase-content">
+                                    @if (p?.Category != null)
+                                    {
+                                        <a href="@Url.Action("Category","Home",new{id=p.CategoryId})" class="showcase-category">@p.Category.Name</a>
+                                    }
+                                    <h3>
+                                        <a href="@Url.Action("Details","Product",new{id=p?.ProductId})" class="showcase-title">@p?.Name</a>
+                                    </h3>
+                                    <div class="price-box">
+                                        <p class="price">$@(p?.Price.ToString("F2") ?? "0.00")</p>
+                                        <!-- Correction ici aussi -->
+                                        @if (p?.OriginalPrice.HasValue == true)
+                                        {
+                                            <del>$@p.OriginalPrice.Value.ToString("F2")</del>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div style="text-align:center;padding:100px 0;">
+                <h2 style="margin-bottom:20px;">Product Not Found</h2>
+                <p style="margin-bottom:30px;color:#666;">The product you're looking for doesn't exist or has been removed.</p>
+                <a href="@Url.Action("Index", "Home")" class="btn" style="background:#ff6b6b;color:white;padding:12px 30px;text-decoration:none;border-radius:4px;display:inline-block;">
+                    Back to Home
+                </a>
+            </div>
+        }
+    </div>
+</main>
+
+@section Scripts{
+    <script src="~/js/cart.js"></script>
+}

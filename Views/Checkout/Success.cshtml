@@ -1,0 +1,17 @@
+@{ViewData["Title"]="Order Successful";}
+<main><div class="container" style="padding:80px 0;text-align:center;">
+<div style="max-width:500px;margin:0 auto;">
+<ion-icon name="checkmark-circle" style="font-size:100px;color:#4caf50;"></ion-icon>
+<h1 style="margin:20px 0;color:#333;">Order Placed Successfully!</h1>
+<p style="color:#666;margin-bottom:30px;line-height:1.6;">Thank you for your order. We'll send you a confirmation email shortly with your order details.</p>
+@if(TempData["OrderSuccess"]!=null){
+<div style="background:#e8f5e9;padding:15px;border-radius:4px;margin-bottom:30px;">
+<p style="color:#2e7d32;margin:0;">@TempData["OrderSuccess"]</p>
+</div>
+}
+<div style="display:flex;gap:15px;justify-content:center;">
+<a href="@Url.Action("Index","Home")" style="background:#ff6b6b;color:white;padding:12px 30px;text-decoration:none;border-radius:4px;display:inline-block;">Continue Shopping</a>
+<a href="@Url.Action("Index","Product")" style="background:#666;color:white;padding:12px 30px;text-decoration:none;border-radius:4px;display:inline-block;">View Products</a>
+</div>
+</div>
+</div></main>

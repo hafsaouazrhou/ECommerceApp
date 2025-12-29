@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] - Anon</title>
+    <link rel="stylesheet" href="~/css/style-prefix.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="overlay" data-overlay></div>
+    <header>
+        <div class="header-main">
+            <div class="container">
+                <a href="@Url.Action("Index", "Home")" class="header-logo"><h2 style="color:#ff6b6b;">ANON</h2></a>
+                <div class="header-search-container">
+                    <form action="@Url.Action("Search", "Home")" method="get">
+                        <input type="search" name="query" class="search-field" placeholder="Search products...">
+                        <button class="search-btn" type="submit"><ion-icon name="search-outline"></ion-icon></button>
+                    </form>
+                </div>
+                <div class="header-user-actions">
+                    <a href="@Url.Action("Index", "Cart")" class="action-btn">
+                        <ion-icon name="bag-handle-outline"></ion-icon>
+                        <span class="count" id="cart-count">@(ViewBag.CartCount ?? 0)</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <nav class="desktop-navigation-menu">
+            <div class="container">
+                <ul class="desktop-menu-category-list">
+                    <li class="menu-category">
+                        <a href="@Url.Action("Index", "Home")" class="menu-title">Home</a>
+                    </li>
+                    <!-- 🎯 NOUVEAU : Lien vers les statistiques du cache -->
+                    <li class="menu-category">
+                        <a href="@Url.Action("Index", "CacheStats")" class="menu-title" style="display: flex; align-items: center; gap: 5px;">
+                            <ion-icon name="stats-chart-outline" style="font-size: 18px;"></ion-icon>
+                            Cache Stats
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+    
+    @RenderBody()
+    
+    <footer>
+        <div class="footer-bottom">
+            <div class="container">
+                <p class="copyright">
+                    Copyright &copy; Anon 
+                    <!-- 🎯 Badge cache dans le footer -->
+                    <span style="margin-left: 20px; padding: 5px 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 20px; font-size: 11px; font-weight: bold;">
+                        ⚡ Cache Optimisé
+                    </span>
+                </p>
+            </div>
+        </div>
+    </footer>
+    
+    <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+    <script src="~/js/script.js"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
